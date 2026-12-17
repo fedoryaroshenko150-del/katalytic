@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Каталитический квест: 10 локаций энергетики</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts (Cyrillic-capable pairing in Aurora character) */
+      --font-headline: 'Manrope', 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, var(--surface-container) 0%, var(--surface-container-low) 100%);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Semantic */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .quest-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .quest-title-block {
+      max-width: 65ch;
+    }
+    .quest-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .quest-subtitle {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-tertiary {
+      background-color: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+      color: var(--tertiary);
+    }
+    .btn-tertiary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-danger-armed {
+      background-color: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .metric-panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .metric-delta.muted {
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Route Stepper (10 Locations) */
+    .route-panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .route-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .route-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .legend-dot.done { background-color: var(--tertiary); }
+    .legend-dot.active { background-color: var(--primary); }
+    .legend-dot.locked { background-color: var(--outline); }
+
+    .route-nodes {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .loc-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 64px;
+      padding: var(--space-sm) var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+      text-align: center;
+    }
+    .loc-node:hover {
+      background-color: var(--surface-container-high);
+    }
+    .loc-node.is-current {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .loc-node.is-completed {
+      background-color: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+      color: var(--tertiary);
+    }
+    .loc-node.is-completed.is-current {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .loc-node.is-locked {
+      background-color: var(--background);
+      border-color: var(--outline-variant);
+      color: var(--secondary);
+      opacity: 0.7;
+    }
+    .loc-node.is-locked:hover {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .loc-node-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .loc-node-state {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .loc-node-qcount {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      opacity: 0.85;
+    }
+
+    .gate-banner {
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--amber-tint);
+      border: 1px solid color-mix(in srgb, var(--data-3) 40%, transparent);
+      color: var(--data-3);
+      font-size: 0.875rem;
+    }
+    .gate-banner.visible {
+      display: flex;
+    }
+
+    /* Main Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .station-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--cyan-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .station-domain {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .station-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+
+    .schematic-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .schematic-svg-wrap {
+      width: 100%;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .schematic-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      max-height: 190px;
+      display: block;
+    }
+    .schematic-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+
+    .briefing-text {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      max-width: 65ch;
+    }
+
+    .station-specs-wrapper {
+      container-type: inline-size;
+    }
+    .station-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    @container (max-width: 420px) {
+      .station-specs {
+        grid-template-columns: 1fr;
+      }
+    }
+    .spec-tile {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-val {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Questions Gate Panel */
+    .gate-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .gate-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background-color: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+    }
+    .status-chip.unlocked {
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .question-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .question-well.solved {
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .question-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .question-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .question-state-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .question-state-tag.done {
+      color: var(--tertiary);
+    }
+    .question-prompt {
+      margin: 0;
+      font-size: var(--body-size);
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+    .option-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--space-xs);
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-top: 1px;
+    }
+    .option-btn.is-correct {
+      background-color: var(--sage-tint);
+      border-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .option-btn.is-correct .option-key {
+      background-color: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .option-btn.is-wrong {
+      background-color: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface-variant);
+    }
+    .option-btn.is-wrong .option-key {
+      background-color: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .question-feedback {
+      display: none;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .question-feedback.visible {
+      display: block;
+    }
+    .question-feedback.ok {
+      background-color: var(--sage-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      color: var(--on-surface);
+    }
+    .question-feedback.err {
+      background-color: var(--error-tint);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+      color: var(--on-surface);
+    }
+
+    /* Gate Footer Controls */
+    .gate-footer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .gate-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .gate-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .gate-hint.ready {
+      color: var(--tertiary);
+    }
+
+    /* Completion Certificate Panel */
+    .completion-panel {
+      display: none;
+      background: var(--panel-gradient);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      gap: var(--space-lg);
+    }
+    .completion-panel.visible {
+      display: flex;
+      flex-direction: column;
+    }
+    .completion-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .completion-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      color: var(--tertiary);
+    }
+    .summary-table-wrap {
+      overflow-x: auto;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .summary-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-bottom: var(--hairline-strong);
+    }
+    .summary-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+    .summary-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sources Footer */
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .route-nodes {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .route-nodes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gate-nav-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="quest-header">
+      <div class="quest-title-block">
+        <h1 class="quest-title">Каталитический квест: путь энергии</h1>
+        <p class="quest-subtitle">
+          Экспедиция из 10 исследовательских и промышленных локаций по современным каталитическим процессам в энергетике. На каждой станции нужно решить 2 контрольных вопроса — переход к следующей локации открывается только после их успешного прохождения.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-reset" onclick="handleResetClick(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Сбросить прогресс</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="telemetry-grid" aria-label="Сводка прогресса">
+      <div class="metric-panel">
+        <span class="data-label">Открыто локаций</span>
+        <span class="metric-value" id="stat-locations">1 / 10</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-bar" style="width: 10%;"></div>
+        </div>
+      </div>
+      <div class="metric-panel">
+        <span class="data-label">Решено вопросов</span>
+        <span class="metric-value" id="stat-questions">0 / 20</span>
+        <span class="metric-delta muted" id="stat-questions-sub">На текущей локации: 0 из 2</span>
+      </div>
+      <div class="metric-panel">
+        <span class="data-label">Точность с первой попытки</span>
+        <span class="metric-value" id="stat-accuracy">—</span>
+        <span class="metric-delta muted" id="stat-accuracy-sub">Пока нет ответов</span>
+      </div>
+      <div class="metric-panel">
+        <span class="data-label">Статус маршрута</span>
+        <span class="metric-value" id="stat-status">Локация 01</span>
+        <span class="metric-delta" id="stat-status-sub">Шлюз ожидает решения</span>
+      </div>
+    </section>
+
+    <section class="route-panel" aria-label="Карта 10 локаций">
+      <div class="route-header">
+        <span class="data-label">Маршрут экспедиции (локации 01–10)</span>
+        <div class="route-legend">
+          <span class="legend-item"><span class="legend-dot done"></span>Пройдена</span>
+          <span class="legend-item"><span class="legend-dot active"></span>Текущая</span>
+          <span class="legend-item"><span class="legend-dot locked"></span>Заблокирована</span>
+        </div>
+      </div>
+      <div class="route-nodes" id="route-nodes"></div>
+      <div class="gate-banner" id="gate-banner" role="status" aria-live="polite">
+        <i data-lucide="lock" aria-hidden="true"></i>
+        <span id="gate-banner-text">Переход закрыт.</span>
+      </div>
+    </section>
+
+    <section class="workspace-grid" id="quest-workspace">
+      <article class="panel" aria-label="Материалы текущей локации">
+        <div class="station-meta-row">
+          <span class="station-badge" id="station-badge">ЛОКАЦИЯ 01 / 10</span>
+          <span class="station-domain" id="station-domain">Фундаментальный катализ</span>
+        </div>
+        <h2 class="station-title" id="station-title">Загрузка…</h2>
+
+        <div class="schematic-well">
+          <div class="schematic-svg-wrap" id="station-schematic" aria-hidden="true"></div>
+          <div class="schematic-caption" id="schematic-caption">Схема процесса</div>
+        </div>
+
+        <p class="briefing-text" id="station-briefing"></p>
+
+        <div class="station-specs-wrapper">
+          <div class="station-specs" id="station-specs"></div>
+        </div>
+      </article>
+
+      <section class="panel" aria-label="Вопросы локации">
+        <div class="gate-header">
+          <h2 class="gate-title">Контрольные вопросы локации</h2>
+          <span class="status-chip" id="gate-status-chip">Решено 0 из 2</span>
+        </div>
+
+        <div id="questions-container" class="options-list"></div>
+
+        <div class="gate-footer">
+          <div class="gate-hint" id="gate-hint">
+            <i data-lucide="shield-alert" aria-hidden="true"></i>
+            <span id="gate-hint-text">Ответьте верно на оба вопроса, чтобы разблокировать следующую локацию.</span>
+          </div>
+          <div class="gate-nav-row">
+            <button type="button" class="btn" id="btn-prev" onclick="goPrevLocation()">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Предыдущая локация</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-next" onclick="goNextLocation()">
+              <span id="btn-next-label">Следующая локация</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="completion-panel" id="completion-panel" aria-label="Итоги квеста">
+      <div class="completion-header">
+        <div>
+          <span class="data-label">Экспедиция успешно завершена</span>
+          <h2 class="completion-title">Все 10 локаций каталитического маршрута пройдены</h2>
+          <p class="quest-subtitle" id="completion-summary-text"></p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-tertiary" onclick="exportSummaryReport()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Скачать отчёт (.txt)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Локация</th>
+              <th>Ключевая технология</th>
+              <th>С 1-й попытки</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="completion-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="sources-footer">
+      Источники материалов: рабочая программа дисциплины «Современные каталитические процессы в энергетике» (ФГБОУ ВО «ЧелГУ», направление 04.04.01 Химия), энциклопедический обзор «Каталитические процессы», курс «Современные каталитические системы в энергетике» (ПИШ НГУ), материалы по каталитическим технологиям водородной энергетики (ИК СО РАН), исследования Cu@Pt/C электрокатализаторов, газорекомбинационных катализаторов GRC для электролизеров (НИА «Экология»), катализатора для автономных водородных АЗС (ФТИ им. А.Ф. Иоффе РАН), систем очистки отработавших газов и обзоры по технологиям CCUS и ESG.
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const QUEST_LOCATIONS = [
+      {
+        id: 1,
+        shortName: `Основы`,
+        domain: `Физико-химические основы`,
+        title: `Лаборатория основ катализа и кинетики`,
+        briefing: `Катализаторы ускоряют или инициируют химические реакции, многократно участвуя в промежуточных взаимодействиях с реагентами и восстанавливая свою структуру после каждого цикла. Они снижают энергию активации, не меняя положения термодинамического равновесия. Температурную зависимость константы скорости вдали от равновесия описывает уравнение Аррениуса: k = A · exp(−Ea / RT). Если катализатор находится в отдельной фазе — это гетерогенный катализ; если реакция стартует на твёрдой поверхности, а затем продолжается в газовой или жидкой фазе за счёт переноса активных частиц — гетерогенно-гомогенный. Вещества, замедляющие реакцию, называют ингибиторами.`,
+        specs: [
+          { label: `Уравнение`, value: `k = A · exp(−Ea / RT)` },
+          { label: `Равновесие`, value: `Не смещается` },
+          { label: `Пример (Cu2+)`, value: `10⁻¹⁴ г/мл ускоряет` }
+        ],
+        schematicCaption: `Энергетический профиль реакции: снижение барьера активации Ea при неизменной разности уровней реагентов и продуктов`,
+        svgType: `activation`,
+        questions: [
+          {
+            id: `q1_1`,
+            prompt: `Как катализатор влияет на энергию активации и положение термодинамического равновесия обратимой реакции?`,
+            options: [
+              `Снижает энергию активации, позволяя быстрее достичь равновесия, но не изменяет его положения`,
+              `Повышает энергию активации и полностью сдвигает равновесие в сторону продуктов`,
+              `Изменяет общее энергетическое состояние системы, не затрагивая скорость реакции`,
+              `Расходуется в стехиометрическом соотношении и смещает константу равновесия`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: катализатор снижает активационный барьер Ea, но не влияет на общее термодинамическое состояние системы.`,
+            wrongHint: `Подсказка: катализатор ускоряет и прямую, и обратную реакцию, поэтому конечное энергетическое равновесие остаётся прежним.`
+          },
+          {
+            id: `q1_2`,
+            prompt: `Какой вид катализа начинается на поверхности твёрдого катализатора, а продолжается в объёме газовой или жидкой фазы за счёт переноса активных промежуточных частиц?`,
+            options: [
+              `Межфазный катализ`,
+              `Гетерогенно-гомогенный катализ`,
+              `Микрогетерогенный ферментативный катализ`,
+              `Мембранный катализ`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: при гетерогенно-гомогенном катализе зарождение активных частиц происходит на твёрдой поверхности, а продолжение цепи — в объёме фазы.`,
+            wrongHint: `Подсказка: в самом названии этого вида катализа объединены два термина — поверхностный и объёмный.`
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortName: `Поры и синтез`,
+        domain: `Гетерогенный катализ`,
+        title: `Сектор пористых тел и синтеза катализаторов`,
+        briefing: `В гетерогенных процессах эффективность катализатора определяется площадью активной поверхности, пористой структурой и характером адсорбции (физической адсорбции и хемосорбции). Кинетику поверхностных реакций описывают модели Лэнгмюра — Хиншельвуда и Ридила — Или, а в зависимости от скорости переноса реагентов выделяют внешнедиффузионную, внутридиффузионную и кинетическую области. Основные способы получения промышленных гетерогенных катализаторов — соосаждение, механическое смешивание, плавление, выщелачивание и нанесение активного компонента на пористый носитель.`,
+        specs: [
+          { label: `Кинетика`, value: `Лэнгмюра — Хиншельвуда` },
+          { label: `Синтез`, value: `5 базовых методов` },
+          { label: `Лимитирование`, value: `Кинетика / диффузия` }
+        ],
+        schematicCaption: `Стадии гетерогенного процесса: диффузия к грануле, транспорт в порах, хемосорбция и реакция по модели Лэнгмюра — Хиншельвуда`,
+        svgType: `porous`,
+        questions: [
+          {
+            id: `q2_1`,
+            prompt: `Какие две классические модели лежат в основе ленгмюровской кинетики гетерогенных каталитических реакций?`,
+            options: [
+              `Уравнения Бренстеда и корреляции Гаммета`,
+              `Модели Лэнгмюра — Хиншельвуда и Ридила — Или`,
+              `Модель Михаэлиса — Ментен и прототропная схема`,
+              `Теория активных ансамблей Кобозева и правило Аррениуса`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: модель Лэнгмюра — Хиншельвуда описывает реакцию двух адсорбированных частиц, а модель Ридила — Или — взаимодействие адсорбированной частицы с молекулой из газовой фазы.`,
+            wrongHint: `Подсказка: одна из этих моделей предполагает адсорбцию обоих реагентов, другая — только одного из них.`
+          },
+          {
+            id: `q2_2`,
+            prompt: `Почему уменьшение размера частиц и развитая пористая структура носителя повышают скорость гетерогенного катализа?`,
+            options: [
+              `Увеличивается удельная площадь поверхности на единицу объёма и облегчается доступ реагентов к активным центрам`,
+              `Полностью исчезает необходимость стадии хемосорбции реагентов`,
+              `Катализатор переходит в газообразное состояние при комнатной температуре`,
+              `Изменяется значение универсальной газовой постоянной R`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: более мелкие частицы и заданная пористость обеспечивают большую площадь активной поверхности и оптимальный массоперенос.`,
+            wrongHint: `Подсказка: скорость гетерогенной реакции зависит от площади контакта фаз и транспорта молекул внутри пор.`
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortName: `Водород АЗС`,
+        domain: `Автономная генерация H₂`,
+        title: `Цех катализаторов для водородных АЗС`,
+        briefing: `Для создания сети автономных водородных автозаправочных станций, подключаемых к обычному газопроводу, требуются компактные реакторы высотой с человеческий рост. Крупные промышленные гранулы для них не подходят: исследователи разработали специальные гранулы размером около 3–5 мм с подобранной геометрией, пористостью и режимом термообработки. Такой катализатор устойчив к отравлению примесями природного газа, выдерживает дневную нагрузку и ночной простой без постоянного присутствия оператора.`,
+        specs: [
+          { label: `Размер гранул`, value: `3–5 мм` },
+          { label: `Сырьё`, value: `Природный газ из сети` },
+          { label: `Режим работы`, value: `Циклический, автономный` }
+        ],
+        schematicCaption: `Компактный реактор водородной АЗС: гранулы 3–5 мм с повышенной устойчивостью к примесям и перепадам нагрузки`,
+        svgType: `granules`,
+        questions: [
+          {
+            id: `q3_1`,
+            prompt: `Какой размер каталитических гранул разработан для компактных установок получения водорода на автономных АЗС?`,
+            options: [
+              `Менее 0,05 мм (порошковый слой)`,
+              `Около 3–5 мм`,
+              `Около 25–30 мм, как в доменных реакторах`,
+              `Более 60 мм в виде монолитных блоков`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: гранулы размером около 3–5 мм заданной формы и пористости оптимальны для компактных установок высотой в человеческий рост.`,
+            wrongHint: `Подсказка: эти гранулы меньше крупных промышленных заводских гранул и измеряются несколькими миллиметрами.`
+          },
+          {
+            id: `q3_2`,
+            prompt: `Какая особенность нового катализатора критична для автономных водородных заправочных станций без постоянного оператора?`,
+            options: [
+              `Устойчивость к вредным примесям природного газа и к циклическому режиму (дневная работа / ночной простой)`,
+              `Необходимость непрерывной ручной замены гранул каждые 2 часа`,
+              `Работа исключительно на сверхчистом сжиженном метане без примесей`,
+              `Охлаждение реактора жидким азотом в период ночного простоя`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: стойкость к отравлению примесями и перепадам нагрузки позволяет станции работать длительно без постоянного контроля.`,
+            wrongHint: `Подсказка: на автотрассе заправка работает неравномерно днём и ночью, а природный газ из сети содержит примеси.`
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortName: `Микрориформер`,
+        domain: `Портативные ТЭ`,
+        title: `Реакторный блок метанола и микропроцессоров`,
+        briefing: `Для портативных топливных элементов мощностью до 100–300 Вт создаются микрокаталитические системы на базе микрореакторов с внутренним и внешним нагревом. В демонстрационном компактном топливном процессоре мощностью 160 Вт на основе водного раствора метанола реализована одноступенчатая паровая конверсия при рабочей температуре 170 °C с содержанием монооксида углерода (CO) около 1%. В других риформерах для топливных элементов используют синергетический эффект палладия (Pd) и оксидных соединений марганца.`,
+        specs: [
+          { label: `Мощность блока`, value: `160 Вт (до 300 Вт)` },
+          { label: `T рабочая`, value: `170 °C` },
+          { label: `Остаточный CO`, value: `~1%` }
+        ],
+        schematicCaption: `Микрореактор паровой конверсии водного раствора метанола (CH₃OH + H₂O) для питания батареи HT PEM`,
+        svgType: `microreformer`,
+        questions: [
+          {
+            id: `q4_1`,
+            prompt: `При какой рабочей температуре и с каким содержанием CO работает одноступенчатая паровая конверсия водного раствора метанола в компактном процессоре 160 Вт?`,
+            options: [
+              `900 °C и 35% CO`,
+              `170 °C и около 1% CO`,
+              `40 °C и 15% CO`,
+              `650 °C и 0,001% CO`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: паровая конверсия метанола идёт при умеренной температуре 170 °C и даёт низкое содержание CO (~1%) для высокотемпературного ПЭМ-стека.`,
+            wrongHint: `Подсказка: в отличие от конверсии метана (850–900 °C), метанол конвертируется при относительно невысокой температуре ниже 200 °C.`
+          },
+          {
+            id: `q4_2`,
+            prompt: `Синергетический эффект каких компонентов используют при создании новых катализаторов для риформеров топливных элементов?`,
+            options: [
+              `Палладия (Pd) и оксидных соединений марганца`,
+              `Натрия и жидкого аммиака`,
+              `Кремнезёма и неорганических сульфитов`,
+              `Свинца и концентрированной серной кислоты`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: комбинация палладия (Pd) и оксидных соединений марганца обеспечивает высокую активность риформеров за счёт синергии.`,
+            wrongHint: `Подсказка: здесь сочетаются благородный металл платиновой группы (Pd) и оксиды переходного металла (Mn).`
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortName: `Пиролиз и ГТУ`,
+        domain: `Чистый водород и УНМ`,
+        title: `Установка каталитического пиролиза и синтез-газа`,
+        briefing: `Переработка углеводородов для водородной энергетики идёт по нескольким путям. Циклическая окислительная каталитическая конверсия природного газа позволяет получать синтез-газ с содержанием водорода до 60% для низкоэмиссионных газотурбинных установок (ГТУ). Бескислородный каталитический пиролиз метана (CH₄ → C + 2H₂) производит одновременно чистый водород для топливных элементов и углеродный наноматериал (УНМ). Для крупнотоннажного хранения и транспорта в авиации и космонавтике используют жидкий водород (LH₂), чья плотность (70 кг/м³) примерно в 800 раз выше плотности газообразного.`,
+        specs: [
+          { label: `H₂ в синтез-газе`, value: `до 60%` },
+          { label: `Плотность LH₂`, value: `70 кг/м³ (~800×)` },
+          { label: `Продукты пиролиза`, value: `H₂ + УНМ` }
+        ],
+        schematicCaption: `Каталитический пиролиз метана (CH₄ → H₂ + УНМ) и циклическая конверсия для низкоэмиссионных ГТУ`,
+        svgType: `pyrolysis`,
+        questions: [
+          {
+            id: `q5_1`,
+            prompt: `Какие два полезных продукта получают при каталитическом пиролизе метана (CH₄) в технологии для топливных элементов?`,
+            options: [
+              `Чистый водород (H₂) и углеродный наноматериал (УНМ)`,
+              `Диоксид углерода (CO₂) и формальдегид`,
+              `Метанол и адипиновую кислоту`,
+              `Угарный газ и сернистый ангидрид`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: при каталитическом пиролизе CH₄ расщепляется без образования CO₂ на чистый водород H₂ и твёрдый углеродный наноматериал.`,
+            wrongHint: `Подсказка: в молекуле метана (CH₄) присутствуют только атомы углерода и водорода.`
+          },
+          {
+            id: `q5_2`,
+            prompt: `Во сколько раз плотность жидкого водорода (70 кг/м³) примерно превосходит плотность газообразного водорода?`,
+            options: [
+              `В 12 раз`,
+              `В 100 раз`,
+              `Примерно в 800 раз`,
+              `Примерно в 8000 раз`
+            ],
+            correctIndex: 2,
+            correctNote: `Верно: сжижение увеличивает плотность водорода до ~70 кг/м³, что примерно в 800 раз больше, чем у газа.`,
+            wrongHint: `Подсказка: это число близко к одной тысяче (между 500 и 1000).`
+          }
+        ]
+      },
+      {
+        id: 6,
+        shortName: `Cu@Pt/C`,
+        domain: `Электрокатализ НТЭ`,
+        title: `Электрохимический стенд: архитектура «оболочка — ядро»`,
+        briefing: `В водородно-воздушных низкотемпературных топливных элементах (НТЭ) применяют биметаллические наночастицы Cu@Pt/C со структурой «оболочка — ядро». При обычном последовательном химическом восстановлении Pt(IV) на d-металле образуется толстая многослойная оболочка, где велика доля драгметалла и слабо проявляется промотирующий эффект ядра. Метод гальванического замещения (M₁⁰ + (n/z)M₂ᶻ⁺ → M₁ⁿ⁺ + (n/z)M₂⁰) позволяет точно контролировать рост тонкой Pt-оболочки при условии, что равновесный потенциал благородного металла существенно выше потенциала неблагородного ядра: Ep(M₂ᶻ⁺/M₂) ≫ Ep(M₁ⁿ⁺/M₁).`,
+        specs: [
+          { label: `Архитектура`, value: `Cu@Pt/C (core–shell)` },
+          { label: `Метод синтеза`, value: `Гальваническое замещение` },
+          { label: `Условие`, value: `Ep(M₂) ≫ Ep(M₁)` }
+        ],
+        schematicCaption: `Сравнение морфологии: толстая многослойная оболочка vs тонкая промотированная Pt-оболочка на медном ядре`,
+        svgType: `coreshell`,
+        questions: [
+          {
+            id: `q6_1`,
+            prompt: `Почему последовательное химическое восстановление платины (IV) на ядрах d-металла уступает методу гальванического замещения?`,
+            options: [
+              `Образуется толстая многослойная Pt-оболочка с высокой долей драгметалла и трудным контролем роста`,
+              `Медное ядро при химическом восстановлении превращается в диэлектрик`,
+              `Платина не способна восстанавливаться из степени окисления (IV)`,
+              `Углеродный носитель полностью растворяется в ходе реакции`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: при толстой оболочке ядро почти не промотирует поверхность Pt, а расход платины остаётся слишком высоким.`,
+            wrongHint: `Подсказка: ключевая цель наноархитектуры «оболочка — ядро» — максимально тонкий активный слой платины и влияние ядра на её свойства.`
+          },
+          {
+            id: `q6_2`,
+            prompt: `Какое соотношение равновесных потенциалов необходимо для самопроизвольного гальванического замещения ядра M₁ ионами благородного металла M₂?`,
+            options: [
+              `Ep(M₂ᶻ⁺/M₂) ≫ Ep(M₁ⁿ⁺/M₁)`,
+              `Ep(M₂ᶻ⁺/M₂) ≪ Ep(M₁ⁿ⁺/M₁)`,
+              `Равновесные потенциалы обоих металлов строго равны`,
+              `Потенциал неблагородного металла должен быть больше +2,5 В`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: ионы благородного металла с более высоким равновесным потенциалом окисляют атомы поверхностного слоя неблагородного ядра.`,
+            wrongHint: `Подсказка: более благородный металл (Pt) восстанавливается, забирая электроны у менее благородного металла (Cu).`
+          }
+        ]
+      },
+      {
+        id: 7,
+        shortName: `Защита GRC`,
+        domain: `Безопасность электролиза`,
+        title: `Узел безопасности электролизера «зелёного» водорода`,
+        briefing: `При производстве «зелёного» водорода методом электролиза воды часть растворённого водорода проникает сквозь разделительную мембрану в кислородный контур (особенно при использовании платиновых катодов). Накопление гремучей смеси создаёт риск взрыва. Для устранения этой проблемы разработан газорекомбинационный катализатор (Gas Recombination Catalyst, GRC), который прямо внутри электролизера превращает просочившийся водород обратно в воду. В ходе непрерывных испытаний свыше 1000 часов катализатор снизил проникновение водорода на 95% без потери производительности.`,
+        specs: [
+          { label: `Снижение утечки`, value: `−95% кроссовера H₂` },
+          { label: `Ресурс теста`, value: `> 1000 часов` },
+          { label: `Производительность`, value: `Без снижения` }
+        ],
+        schematicCaption: `Внутримембранная рекомбинация на катализаторе GRC: обратное превращение просочившегося H₂ в H₂O`,
+        svgType: `grc`,
+        questions: [
+          {
+            id: `q7_1`,
+            prompt: `Как газорекомбинационный катализатор (GRC) повышает безопасность производства «зелёного» водорода в электролизере?`,
+            options: [
+              `Превращает проникший через мембрану водород обратно в воду до его накопления вместе с кислородом`,
+              `Отключает питание катода при любом повышении плотности тока`,
+              `Поглощает кислород жидкими аминами с образованием солей`,
+              `Заменяет разделительную мембрану на стальную перегородку`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: GRC катализирует обратное связывание проникшего водорода в воду прямо внутри аппарата.`,
+            wrongHint: `Подсказка: слово «рекомбинация» здесь означает соединение H₂ и O₂ обратно в безопасное вещество.`
+          },
+          {
+            id: `q7_2`,
+            prompt: `На сколько процентов новый катализатор GRC сократил проникновение водорода через мембрану за 1000+ часов непрерывной работы?`,
+            options: [
+              `На 40% при падении мощности вдвое`,
+              `На 95% без снижения производительности электролизера`,
+              `На 15% за счёт охлаждения катода`,
+              `На 50% только в первые 10 часов работы`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: испытания длительностью более 1000 часов показали снижение проникновения на 95% при сохранении номинальной производительности.`,
+            wrongHint: `Подсказка: эффективность подавления утечки превышает 90%, а производительность не пострадала.`
+          }
+        ]
+      },
+      {
+        id: 8,
+        shortName: `Очистка и свет`,
+        domain: `Экологический катализ`,
+        title: `Станция очистки дымовых газов и фотокатализа`,
+        briefing: `Каталитические системы защиты атмосферы на ТЭЦ и котельных работают многоступенчато: сначала отработавшие газы очищаются от крупной и мелкой сажи (она дожигается в специальных фильтрах), а затем на поверхности каталитических модулей токсичный монооксид углерода (CO) окисляется до диоксида углерода (CO₂), а углеводороды (CH) — до воды и двуокиси углерода. В другом направлении зелёной энергетики — полупроводниковом фотокатализе — катализатор активируется светом для расщепления воды и получения водорода с использованием возобновляемого сырья.`,
+        specs: [
+          { label: `Ступень 1`, value: `Фильтрация и дожиг сажи` },
+          { label: `Ступень 2`, value: `CO → CO₂; CH → H₂O + CO₂` },
+          { label: `Фотокатализ`, value: `Активация светом` }
+        ],
+        schematicCaption: `Каскад очистки выхлопа (фильтр сажи + каталитический модуль окисления) и схема полупроводникового фотокатализатора`,
+        svgType: `cleanup`,
+        questions: [
+          {
+            id: `q8_1`,
+            prompt: `Во что превращаются монооксид углерода (CO) и углеводороды (CH) на рабочей поверхности каталитических модулей после фильтрации сажи?`,
+            options: [
+              `CO окисляется до диоксида углерода, а углеводороды — до воды и двуокиси углерода`,
+              `CO восстанавливается до сажи, а углеводороды — до полимеров`,
+              `Оба компонента превращаются в синтез-газ и метанол`,
+              `CO связывается в аммиак, а углеводороды — в уксусную кислоту`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: полное каталитическое окисление переводит токсичные CO и несгоревшие углеводороды в H₂O и CO₂.`,
+            wrongHint: `Подсказка: в окислительном модуле происходит полное дожигание углерода до CO₂, а водорода из CH — до H₂O.`
+          },
+          {
+            id: `q8_2`,
+            prompt: `Какое физическое воздействие активирует полупроводниковый катализатор в фотокаталитических процессах преобразования энергии?`,
+            options: [
+              `Свет (электромагнитное излучение видимого или УФ-диапазона)`,
+              `Механическое измельчение в шаровой мельнице`,
+              `Воздействие постоянного магнитного поля без освещения`,
+              `Химическое выщелачивание щёлочью`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: фотокатализ основан на генерации зарядов в полупроводнике под действием квантов света.`,
+            wrongHint: `Подсказка: корень «фото-» указывает на физический фактор активации катализатора.`
+          }
+        ]
+      },
+      {
+        id: 9,
+        shortName: `Биотопливо`,
+        domain: `Гидропереработка и кипящий слой`,
+        title: `Биоэнергетический модуль и кипящий слой катализатора`,
+        briefing: `Для производства моторных топлив из возобновляемого растительного сырья активно применяются процессы каталитической гидропереработки (гидроочистка, гидрокрекинг, получение синтетических топлив из биомассы, угля и газа). Для интенсивной переработки топлива и различных отходов от лабораторного до промышленного масштаба используют технологию кипящего (псевдоожиженного) слоя катализатора, обеспечивающую равномерный тепло- и массообмен. Параллельно развиваются синтетические аналоги природных ферментативных катализаторов (кинетика Михаэлиса — Ментен).`,
+        specs: [
+          { label: `Биосырьё`, value: `Гидропереработка` },
+          { label: `Реактор отходов`, value: `Кипящий слой` },
+          { label: `Био-аналог`, value: `Ферментный катализ` }
+        ],
+        schematicCaption: `Реактор с кипящим слоем катализатора для равномерного прогрева и переработки растительного сырья и отходов`,
+        svgType: `fluidized`,
+        questions: [
+          {
+            id: `q9_1`,
+            prompt: `Какой каталитический подход лежит в основе получения современных компонентов моторных топлив из растительного и возобновляемого сырья?`,
+            options: [
+              `Каталитическая гидропереработка растительного сырья`,
+              `Гальваническое замещение углерода платиной`,
+              `Фотолиз жидкого водорода при криогенных температурах`,
+              `Кислотно-основное титрование аминами`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: каталитическая гидропереработка удаляет кислород и превращает липиды/биосырьё в углеводородные компоненты топлив.`,
+            wrongHint: `Подсказка: процесс включает обработку сырья водородом на катализаторах — отсюда приставка «гидро-».`
+          },
+          {
+            id: `q9_2`,
+            prompt: `Какая реакторная технология используется от лабораторного до промышленного уровня для переработки топлива и отходов в подвижном слое?`,
+            options: [
+              `Переработка в кипящем слое катализатора`,
+              `Выдерживание в герметичном неподвижном тигле при 20 °C`,
+              `Кристаллизация на монолитных электродах`,
+              `Конденсация в мембранном деаэраторе`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: кипящий слой катализатора обеспечивает интенсивное перемешивание, теплоперенос и стабильный контакт реагентов.`,
+            wrongHint: `Подсказка: взвешенное состояние частиц катализатора в восходящем потоке газа внешне напоминает кипение.`
+          }
+        ]
+      },
+      {
+        id: 10,
+        shortName: `CCUS и Net Zero`,
+        domain: `Декарбонизация и ESG`,
+        title: `Финальный центр: CCUS, ESG и сухая конверсия CO₂`,
+        briefing: `Технологическая цепочка CCUS включает четыре звена: (1) улавливание CO₂ из точечных источников или атмосферы (DAC), (2) очистка и сжатие, (3) трубопроводная или морская транспортировка, (4) полезная утилизация или геологическое хранение. Стандарты Net Zero (в отличие от базовой углеродной нейтральности) требуют сокращения выбросов в источнике более чем на 90% и компенсации менее 10%. Главный каталитический способ утилизации — углекислотная (сухая) конверсия метана (УКМ / DRM): CH₄ + CO₂ → 2CO + 2H₂ (850–900 °C на Ni-катализаторах), дающая синтез-газ состава CO : H₂ = 1 : 1 для синтеза диметилового эфира и метанола.`,
+        specs: [
+          { label: `Порог Net Zero`, value: `> 90% в источнике` },
+          { label: `УКМ (DRM)`, value: `850–900 °C, Ni-кат.` },
+          { label: `Синтез-газ УКМ`, value: `CO : H₂ = 1 : 1` }
+        ],
+        schematicCaption: `Цепочка CCUS (4 звена) и каталитическая утилизация двух парниковых газов: CH₄ + CO₂ → 2CO + 2H₂`,
+        svgType: `ccus`,
+        questions: [
+          {
+            id: `q10_1`,
+            prompt: `Чем стандарты чистых нулевых выбросов (Net Zero) отличаются от базовой «углеродной нейтральности» согласно принципам устойчивого развития?`,
+            options: [
+              `Требуют сократить выбросы непосредственно в источнике более чем на 90%, компенсируя лишь оставшиеся < 10%`,
+              `Разрешают не снижать выбросы на предприятии, полностью перекрывая их покупкой квот`,
+              `Запрещают любое улавливание и геологическое хранение CO₂`,
+              `Ограничиваются снижением выбросов только на 10% за счёт аминовой абсорбции`
+            ],
+            correctIndex: 0,
+            correctNote: `Верно: Net Zero ставит жёсткий приоритет реальной декарбонизации (>90% сокращения в источнике) над компенсацией.`,
+            wrongHint: `Подсказка: в отличие от простой компенсации квотами, стандарт Net Zero требует радикального сокращения выбросов в самом источнике.`
+          },
+          {
+            id: `q10_2`,
+            prompt: `Какое соотношение компонентов в синтез-газе (CO : H₂) даёт углекислотная (сухая) конверсия метана CH₄ + CO₂ → 2CO + 2H₂ на Ni-катализаторах при 850–900 °C?`,
+            options: [
+              `CO : H₂ = 1 : 3`,
+              `CO : H₂ = 1 : 1 (оптимально для синтеза диметилового эфира)`,
+              `CO : H₂ = 3 : 1`,
+              `CO : H₂ = 1 : 4`
+            ],
+            correctIndex: 1,
+            correctNote: `Верно: из стехиометрии реакции CH₄ + CO₂ → 2CO + 2H₂ образуются равные количества CO и H₂ (1 : 1).`,
+            wrongHint: `Подсказка: посмотрите на стехиометрические коэффициенты перед 2CO и 2H₂ в правой части уравнения.`
+          }
+        ]
+      }
+    ];
+
+    const OPTION_LETTERS = [`А`, `Б`, `В`, `Г`];
+
+    let questState = {
+      currentLocation: 1,
+      unlockedUpTo: 1,
+      completed: false,
+      questions: {}
+    };
+
+    function getDefaultQuestionState() {
+      return {
+        solved: false,
+        wrongTries: [],
+        firstTryCorrect: null
+      };
+    }
+
+    function ensureQuestionState(qId) {
+      if (!questState.questions[qId]) {
+        questState.questions[qId] = getDefaultQuestionState();
+      }
+      return questState.questions[qId];
+    }
+
+    function isLocationSolved(locIndex1Based) {
+      const loc = QUEST_LOCATIONS[locIndex1Based - 1];
+      if (!loc) return false;
+      return loc.questions.every(function (q) {
+        return ensureQuestionState(q.id).solved === true;
+      });
+    }
+
+    function countLocationSolved(loc) {
+      let count = 0;
+      loc.questions.forEach(function (q) {
+        if (ensureQuestionState(q.id).solved) count += 1;
+      });
+      return count;
+    }
+
+    function countTotalSolved() {
+      let count = 0;
+      QUEST_LOCATIONS.forEach(function (loc) {
+        count += countLocationSolved(loc);
+      });
+      return count;
+    }
+
+    function computeAccuracyStats() {
+      let attempted = 0;
+      let firstTryCount = 0;
+      QUEST_LOCATIONS.forEach(function (loc) {
+        loc.questions.forEach(function (q) {
+          const st = ensureQuestionState(q.id);
+          if (st.firstTryCorrect !== null) {
+            attempted += 1;
+            if (st.firstTryCorrect === true) firstTryCount += 1;
+          }
+        });
+      });
+      return { attempted: attempted, firstTryCount: firstTryCount };
+    }
+
+    function buildSchematicSvg(type) {
+      if (type === `activation`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <line x1="36" y1="128" x2="395" y2="128" stroke="var(--outline)" stroke-width="1.5"/>
+          <line x1="36" y1="18" x2="36" y2="128" stroke="var(--outline)" stroke-width="1.5"/>
+          <path d="M46 86 C115 86, 145 22, 208 22 C270 22, 295 106, 376 106" fill="none" stroke="var(--data-context)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M46 86 C120 86, 152 54, 208 54 C264 54, 296 106, 376 106" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          <line x1="208" y1="86" x2="208" y2="22" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="224" y1="86" x2="224" y2="54" stroke="var(--tertiary)" stroke-width="1.5"/>
+          <circle cx="46" cy="86" r="4" fill="var(--on-surface)"/>
+          <circle cx="376" cy="106" r="4" fill="var(--tertiary)"/>
+          <text x="52" y="76" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">Реагенты</text>
+          <text x="315" y="96" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">Продукты</text>
+          <text x="230" y="68" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">Ea (кат.)</text>
+          <text x="148" y="18" fill="var(--data-4)" font-size="11" font-family="var(--font-label)">Без катализатора</text>
+        </svg>`;
+      }
+      if (type === `porous`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="44" y="28" width="146" height="94" rx="12" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <path d="M44 58 H115 V88 H156" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M190 76 H125 V106" fill="none" stroke="var(--tertiary)" stroke-width="2"/>
+          <circle cx="115" cy="58" r="5" fill="var(--primary)"/>
+          <circle cx="156" cy="88" r="5" fill="var(--tertiary)"/>
+          <circle cx="125" cy="106" r="5" fill="var(--data-3)"/>
+          <rect x="230" y="28" width="146" height="94" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="248" y1="98" x2="358" y2="98" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="275" cy="88" r="7" fill="var(--primary)"/>
+          <circle cx="305" cy="88" r="7" fill="var(--tertiary)"/>
+          <circle cx="335" cy="64" r="7" fill="var(--data-3)"/>
+          <path d="M335 72 V84" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <text x="56" y="45" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">Поры носителя</text>
+          <text x="246" y="45" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">Лэнгмюр / Ридил–Или</text>
+        </svg>`;
+      }
+      if (type === `granules`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="36" y="54" width="70" height="42" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <path d="M106 75 H156" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="156" y="22" width="110" height="106" rx="10" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <circle cx="185" cy="52" r="8" fill="var(--primary)" opacity="0.85"/>
+          <circle cx="211" cy="52" r="8" fill="var(--tertiary)" opacity="0.85"/>
+          <circle cx="237" cy="52" r="8" fill="var(--primary)" opacity="0.85"/>
+          <circle cx="198" cy="76" r="8" fill="var(--tertiary)" opacity="0.85"/>
+          <circle cx="224" cy="76" r="8" fill="var(--primary)" opacity="0.85"/>
+          <circle cx="185" cy="100" r="8" fill="var(--primary)" opacity="0.85"/>
+          <circle cx="211" cy="100" r="8" fill="var(--tertiary)" opacity="0.85"/>
+          <circle cx="237" cy="100" r="8" fill="var(--primary)" opacity="0.85"/>
+          <path d="M266 75 H318" stroke="var(--tertiary)" stroke-width="2"/>
+          <rect x="318" y="54" width="70" height="42" rx="6" fill="var(--sage-tint)" stroke="var(--tertiary)" stroke-width="1.5"/>
+          <text x="48" y="79" fill="var(--on-surface)" font-size="11" font-family="var(--font-label)">Газ</text>
+          <text x="176" y="142" fill="var(--primary)" font-size="11" font-family="var(--font-label)">Гранулы 3–5 мм</text>
+          <text x="333" y="79" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">H₂ АЗС</text>
+        </svg>`;
+      }
+      if (type === `microreformer`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="42" width="110" height="66" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="42" y="70" fill="var(--on-surface)" font-size="11" font-family="var(--font-label)">CH₃OH + H₂O</text>
+          <text x="42" y="88" fill="var(--on-surface-variant)" font-size="10" font-family="var(--font-label)">Водный р-р</text>
+          <path d="M138 75 H172" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="172" y="28" width="122" height="94" rx="8" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="186" y1="54" x2="280" y2="54" stroke="var(--data-3)" stroke-width="2"/>
+          <line x1="186" y1="75" x2="280" y2="75" stroke="var(--primary)" stroke-width="2"/>
+          <line x1="186" y1="96" x2="280" y2="96" stroke="var(--data-3)" stroke-width="2"/>
+          <text x="188" y="45" fill="var(--data-3)" font-size="10" font-family="var(--font-label)">T = 170 °C (Pd/Mn)</text>
+          <path d="M294 75 H326" stroke="var(--tertiary)" stroke-width="2"/>
+          <rect x="326" y="42" width="72" height="66" rx="8" fill="var(--sage-tint)" stroke="var(--tertiary)" stroke-width="1.5"/>
+          <text x="336" y="70" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">HT PEM</text>
+          <text x="336" y="88" fill="var(--on-surface)" font-size="10" font-family="var(--font-label)">CO ~1%</text>
+        </svg>`;
+      }
+      if (type === `pyrolysis`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="52" width="84" height="46" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="56" y="79" fill="var(--on-surface)" font-size="12" font-family="var(--font-label)">CH₄</text>
+          <path d="M114 75 H162" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="162" y="34" width="102" height="82" rx="10" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="176" y="72" fill="var(--primary)" font-size="11" font-family="var(--font-label)">Каталитич.</text>
+          <text x="184" y="88" fill="var(--primary)" font-size="11" font-family="var(--font-label)">пиролиз</text>
+          <path d="M264 58 H312" stroke="var(--tertiary)" stroke-width="2"/>
+          <path d="M264 94 H312" stroke="var(--data-3)" stroke-width="2"/>
+          <rect x="312" y="32" width="82" height="38" rx="6" fill="var(--sage-tint)" stroke="var(--tertiary)" stroke-width="1.5"/>
+          <text x="326" y="55" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">2H₂ (LH₂)</text>
+          <rect x="312" y="80" width="82" height="38" rx="6" fill="var(--amber-tint)" stroke="var(--data-3)" stroke-width="1.5"/>
+          <text x="328" y="103" fill="var(--data-3)" font-size="11" font-family="var(--font-label)">C (УНМ)</text>
+        </svg>`;
+      }
+      if (type === `coreshell`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="115" cy="72" r="46" fill="var(--data-context)" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="115" cy="72" r="22" fill="var(--data-4)"/>
+          <text x="68" y="136" fill="var(--on-surface-variant)" font-size="10" font-family="var(--font-label)">Толстая Pt-оболочка</text>
+          <path d="M180 72 H242" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="305" cy="72" r="42" fill="var(--primary)" opacity="0.25" stroke="var(--primary)" stroke-width="3"/>
+          <circle cx="305" cy="72" r="35" fill="var(--data-4)"/>
+          <text x="292" y="76" fill="var(--on-primary)" font-size="12" font-family="var(--font-label)" font-weight="600">Cu</text>
+          <text x="248" y="136" fill="var(--tertiary)" font-size="10" font-family="var(--font-label)">Cu@Pt/C (гальв. замещ.)</text>
+        </svg>`;
+      }
+      if (type === `grc`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="52" y="24" width="136" height="102" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="188" y="24" width="44" height="102" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="232" y="24" width="136" height="102" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <path d="M168 62 H250" stroke="var(--error)" stroke-width="2" stroke-dasharray="3 3"/>
+          <circle cx="210" cy="62" r="10" fill="var(--tertiary)"/>
+          <path d="M210 72 V98" stroke="var(--tertiary)" stroke-width="2"/>
+          <text x="86" y="48" fill="var(--primary)" font-size="11" font-family="var(--font-label)">Катод (H₂)</text>
+          <text x="196" y="42" fill="var(--on-primary-container)" font-size="10" font-family="var(--font-label)">GRC</text>
+          <text x="266" y="48" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">Анод (O₂)</text>
+          <text x="224" y="102" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">H₂O (−95% утечки)</text>
+        </svg>`;
+      }
+      if (type === `cleanup`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="26" y="46" width="80" height="58" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="36" y="72" fill="var(--data-4)" font-size="10" font-family="var(--font-label)">Сажа, CO,</text>
+          <text x="36" y="88" fill="var(--data-4)" font-size="10" font-family="var(--font-label)">CH газы</text>
+          <path d="M106 75 H132" stroke="var(--outline)" stroke-width="2"/>
+          <rect x="132" y="40" width="84" height="70" rx="6" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="1.5"/>
+          <text x="142" y="72" fill="var(--data-3)" font-size="10" font-family="var(--font-label)">Фильтр</text>
+          <text x="142" y="88" fill="var(--on-surface-variant)" font-size="10" font-family="var(--font-label)">дожиг сажи</text>
+          <path d="M216 75 H242" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="242" y="40" width="90" height="70" rx="6" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="252" y="70" fill="var(--primary)" font-size="10" font-family="var(--font-label)">Катализатор</text>
+          <text x="252" y="86" fill="var(--on-surface-variant)" font-size="10" font-family="var(--font-label)">окисления</text>
+          <path d="M332 75 H356" stroke="var(--tertiary)" stroke-width="2"/>
+          <text x="360" y="68" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">CO₂</text>
+          <text x="360" y="86" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">H₂O</text>
+        </svg>`;
+      }
+      if (type === `fluidized`) {
+        return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="145" y="22" width="130" height="106" rx="10" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <path d="M175 138 V112 M210 138 V112 M245 138 V112" stroke="var(--tertiary)" stroke-width="2"/>
+          <circle cx="176" cy="88" r="6" fill="var(--data-3)"/>
+          <circle cx="204" cy="72" r="6" fill="var(--primary)"/>
+          <circle cx="236" cy="84" r="6" fill="var(--data-3)"/>
+          <circle cx="190" cy="54" r="6" fill="var(--tertiary)"/>
+          <circle cx="222" cy="50" r="6" fill="var(--primary)"/>
+          <circle cx="246" cy="62" r="6" fill="var(--tertiary)"/>
+          <text x="28" y="72" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">Биосырьё /</text>
+          <text x="28" y="88" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-label)">отходы</text>
+          <path d="M108 75 H145" stroke="var(--data-3)" stroke-width="2"/>
+          <path d="M275 56 H322" stroke="var(--tertiary)" stroke-width="2"/>
+          <text x="328" y="60" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">Компоненты</text>
+          <text x="328" y="76" fill="var(--tertiary)" font-size="11" font-family="var(--font-label)">топлив</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="24" y="28" width="84" height="44" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+        <text x="36" y="54" fill="var(--on-surface)" font-size="10" font-family="var(--font-label)">1. Захват CO₂</text>
+        <path d="M108 50 H126" stroke="var(--primary)" stroke-width="2"/>
+        <rect x="126" y="28" width="84" height="44" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+        <text x="136" y="54" fill="var(--on-surface)" font-size="10" font-family="var(--font-label)">2. Сжатие</text>
+        <path d="M210 50 H228" stroke="var(--primary)" stroke-width="2"/>
+        <rect x="228" y="28" width="84" height="44" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+        <text x="236" y="54" fill="var(--on-surface)" font-size="10" font-family="var(--font-label)">3. Транспорт</text>
+        <path d="M312 50 H330" stroke="var(--primary)" stroke-width="2"/>
+        <rect x="330" y="28" width="72" height="44" rx="6" fill="var(--sage-tint)" stroke="var(--tertiary)" stroke-width="1.5"/>
+        <text x="342" y="54" fill="var(--tertiary)" font-size="10" font-family="var(--font-label)">4. CCUS</text>
+        <rect x="70" y="92" width="280" height="36" rx="6" fill="var(--cyan-tint)" stroke="var(--primary)" stroke-width="1.5"/>
+        <text x="90" y="114" fill="var(--primary)" font-size="11" font-family="var(--font-label)">УКМ: CH₄ + CO₂ → 2CO + 2H₂ (1:1)</text>
+      </svg>`;
+    }
+
+    function showGateBanner(message) {
+      const banner = document.getElementById(`gate-banner`);
+      const textEl = document.getElementById(`gate-banner-text`);
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.add(`visible`);
+    }
+
+    function hideGateBanner() {
+      const banner = document.getElementById(`gate-banner`);
+      if (banner) banner.classList.remove(`visible`);
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        await window.notebookAppApi.setAppState(questState);
+      }
+    }
+
+    function renderTelemetry() {
+      const totalSolved = countTotalSolved();
+      const acc = computeAccuracyStats();
+      const currentLocObj = QUEST_LOCATIONS[questState.currentLocation - 1];
+      const currentLocSolved = currentLocObj ? countLocationSolved(currentLocObj) : 0;
+
+      const elLoc = document.getElementById(`stat-locations`);
+      const elBar = document.getElementById(`progress-bar`);
+      const elQ = document.getElementById(`stat-questions`);
+      const elQSub = document.getElementById(`stat-questions-sub`);
+      const elAcc = document.getElementById(`stat-accuracy`);
+      const elAccSub = document.getElementById(`stat-accuracy-sub`);
+      const elStatus = document.getElementById(`stat-status`);
+      const elStatusSub = document.getElementById(`stat-status-sub`);
+
+      if (elLoc) elLoc.textContent = `${questState.unlockedUpTo} / ${QUEST_LOCATIONS.length}`;
+      if (elBar) {
+        const pct = Math.round((questState.unlockedUpTo / QUEST_LOCATIONS.length) * 100);
+        elBar.style.width = `${pct}%`;
+      }
+      if (elQ) elQ.textContent = `${totalSolved} / ${QUEST_LOCATIONS.length * 2}`;
+      if (elQSub) elQSub.textContent = `На текущей локации: ${currentLocSolved} из 2`;
+
+      if (elAcc && elAccSub) {
+        if (acc.attempted === 0) {
+          elAcc.textContent = `—`;
+          elAccSub.textContent = `Пока нет ответов`;
+          elAccSub.className = `metric-delta muted`;
+        } else {
+          const pctAcc = Math.round((acc.firstTryCount / acc.attempted) * 100);
+          elAcc.textContent = `${pctAcc}%`;
+          elAccSub.textContent = `${acc.firstTryCount} из ${acc.attempted} без ошибок`;
+          elAccSub.className = pctAcc >= 75 ? `metric-delta` : `metric-delta muted`;
+        }
+      }
+
+      if (elStatus && elStatusSub) {
+        if (questState.completed) {
+          elStatus.textContent = `Завершён`;
+          elStatusSub.textContent = `Все 10 шлюзов пройдены`;
+          elStatusSub.className = `metric-delta`;
+        } else {
+          const padded = String(questState.currentLocation).padStart(2, `0`);
+          elStatus.textContent = `Локация ${padded}`;
+          if (currentLocSolved === 2) {
+            elStatusSub.textContent = `Шлюз открыт — можно идти дальше`;
+            elStatusSub.className = `metric-delta`;
+          } else {
+            elStatusSub.textContent = `Шлюз ожидает решения`;
+            elStatusSub.className = `metric-delta muted`;
+          }
+        }
+      }
+    }
+
+    function renderRouteNodes() {
+      const container = document.getElementById(`route-nodes`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      QUEST_LOCATIONS.forEach(function (loc) {
+        const solvedCount = countLocationSolved(loc);
+        const isCompleted = solvedCount === 2;
+        const isCurrent = loc.id === questState.currentLocation;
+        const isLocked = loc.id > questState.unlockedUpTo;
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `loc-node`;
+        if (isCurrent) btn.classList.add(`is-current`);
+        if (isCompleted) btn.classList.add(`is-completed`);
+        if (isLocked) btn.classList.add(`is-locked`);
+        btn.setAttribute(`aria-disabled`, isLocked ? `true` : `false`);
+        btn.setAttribute(`title`, `${loc.id}. ${loc.title}`);
+        btn.onclick = function () {
+          selectLocation(loc.id);
+        };
+
+        const numEl = document.createElement(`span`);
+        numEl.className = `loc-node-num`;
+        numEl.textContent = `${String(loc.id).padStart(2, `0`)} · ${loc.shortName}`;
+
+        const iconEl = document.createElement(`span`);
+        iconEl.className = `loc-node-state`;
+        const iconName = isLocked ? `lock` : (isCompleted ? `check-circle-2` : `compass`);
+        iconEl.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i>`;
+
+        const qEl = document.createElement(`span`);
+        qEl.className = `loc-node-qcount`;
+        qEl.textContent = isLocked ? `Закрыто` : `${solvedCount}/2`;
+
+        btn.appendChild(numEl);
+        btn.appendChild(iconEl);
+        btn.appendChild(qEl);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStationAndQuestions() {
+      const loc = QUEST_LOCATIONS[questState.currentLocation - 1];
+      if (!loc) return;
+
+      const badge = document.getElementById(`station-badge`);
+      const domain = document.getElementById(`station-domain`);
+      const title = document.getElementById(`station-title`);
+      const schematic = document.getElementById(`station-schematic`);
+      const caption = document.getElementById(`schematic-caption`);
+      const briefing = document.getElementById(`station-briefing`);
+      const specs = document.getElementById(`station-specs`);
+
+      if (badge) badge.textContent = `ЛОКАЦИЯ ${String(loc.id).padStart(2, `0`)} / 10`;
+      if (domain) domain.textContent = loc.domain;
+      if (title) title.textContent = loc.title;
+      if (schematic) schematic.innerHTML = buildSchematicSvg(loc.svgType);
+      if (caption) caption.textContent = loc.schematicCaption;
+      if (briefing) briefing.textContent = loc.briefing;
+
+      if (specs) {
+        specs.innerHTML = ``;
+        loc.specs.forEach(function (sp) {
+          const tile = document.createElement(`div`);
+          tile.className = `spec-tile`;
+          const lbl = document.createElement(`span`);
+          lbl.className = `data-label`;
+          lbl.textContent = sp.label;
+          const val = document.createElement(`span`);
+          val.className = `spec-val`;
+          val.textContent = sp.value;
+          tile.appendChild(lbl);
+          tile.appendChild(val);
+          specs.appendChild(tile);
+        });
+      }
+
+      const solvedCount = countLocationSolved(loc);
+      const chip = document.getElementById(`gate-status-chip`);
+      if (chip) {
+        chip.textContent = `Решено ${solvedCount} из 2`;
+        if (solvedCount === 2) {
+          chip.classList.add(`unlocked`);
+        } else {
+          chip.classList.remove(`unlocked`);
+        }
+      }
+
+      const qContainer = document.getElementById(`questions-container`);
+      if (qContainer) {
+        qContainer.innerHTML = ``;
+        loc.questions.forEach(function (q, qIdx) {
+          const st = ensureQuestionState(q.id);
+          const well = document.createElement(`div`);
+          well.className = `question-well`;
+          if (st.solved) well.classList.add(`solved`);
+
+          const head = document.createElement(`div`);
+          head.className = `question-head`;
+
+          const qNum = document.createElement(`span`);
+          qNum.className = `question-num`;
+          qNum.textContent = `Вопрос ${loc.id}.${qIdx + 1}`;
+
+          const qTag = document.createElement(`span`);
+          qTag.className = `question-state-tag`;
+          if (st.solved) {
+            qTag.classList.add(`done`);
+            qTag.textContent = st.firstTryCorrect ? `Решено с 1-й попытки` : `Решено`;
+          } else if (st.wrongTries.length > 0) {
+            qTag.textContent = `Попыток: ${st.wrongTries.length}`;
+          } else {
+            qTag.textContent = `Требуется ответ`;
+          }
+
+          head.appendChild(qNum);
+          head.appendChild(qTag);
+          well.appendChild(head);
+
+          const prompt = document.createElement(`p`);
+          prompt.className = `question-prompt`;
+          prompt.textContent = q.prompt;
+          well.appendChild(prompt);
+
+          const optList = document.createElement(`div`);
+          optList.className = `options-list`;
+
+          q.options.forEach(function (optText, optIdx) {
+            const optBtn = document.createElement(`button`);
+            optBtn.type = `button`;
+            optBtn.className = `option-btn`;
+            const isWrongTried = st.wrongTries.indexOf(optIdx) !== -1;
+            const isCorrectPicked = st.solved && optIdx === q.correctIndex;
+
+            if (isCorrectPicked) optBtn.classList.add(`is-correct`);
+            if (isWrongTried) optBtn.classList.add(`is-wrong`);
+
+            if (st.solved || isWrongTried) {
+              optBtn.disabled = true;
+            }
+
+            optBtn.onclick = function () {
+              submitAnswer(loc.id, q.id, optIdx);
+            };
+
+            const keySpan = document.createElement(`span`);
+            keySpan.className = `option-key`;
+            keySpan.textContent = OPTION_LETTERS[optIdx];
+
+            const textSpan = document.createElement(`span`);
+            textSpan.textContent = optText;
+
+            optBtn.appendChild(keySpan);
+            optBtn.appendChild(textSpan);
+            optList.appendChild(optBtn);
+          });
+
+          well.appendChild(optList);
+
+          const fb = document.createElement(`div`);
+          fb.className = `question-feedback`;
+          if (st.solved) {
+            fb.classList.add(`visible`, `ok`);
+            fb.textContent = q.correctNote;
+          } else if (st.wrongTries.length > 0) {
+            fb.classList.add(`visible`, `err`);
+            fb.textContent = `Ответ неверен. ${q.wrongHint}`;
+          }
+          well.appendChild(fb);
+
+          qContainer.appendChild(well);
+        });
+      }
+
+      const btnPrev = document.getElementById(`btn-prev`);
+      const btnNext = document.getElementById(`btn-next`);
+      const btnNextLabel = document.getElementById(`btn-next-label`);
+      const gateHint = document.getElementById(`gate-hint`);
+      const gateHintText = document.getElementById(`gate-hint-text`);
+
+      if (btnPrev) {
+        btnPrev.disabled = questState.currentLocation <= 1;
+      }
+
+      const bothSolved = solvedCount === 2;
+      if (btnNext && btnNextLabel) {
+        btnNext.disabled = !bothSolved;
+        if (questState.currentLocation < QUEST_LOCATIONS.length) {
+          btnNextLabel.textContent = `Перейти к локации ${String(questState.currentLocation + 1).padStart(2, `0`)}`;
+        } else {
+          btnNextLabel.textContent = questState.completed ? `Обновить итоги квеста` : `Завершить квест и открыть итоги`;
+        }
+      }
+
+      if (gateHint && gateHintText) {
+        if (bothSolved) {
+          gateHint.classList.add(`ready`);
+          gateHintText.textContent = questState.currentLocation < QUEST_LOCATIONS.length
+            ? `Оба вопроса решены. Переход к локации ${String(questState.currentLocation + 1).padStart(2, `0`)} открыт.`
+            : `Оба финальных вопроса решены. Можно подвести итоги экспедиции.`;
+        } else {
+          gateHint.classList.remove(`ready`);
+          gateHintText.textContent = `Нельзя перейти дальше, пока не решены оба вопроса текущей локации (осталось: ${2 - solvedCount}).`;
+        }
+      }
+    }
+
+    function renderCompletion() {
+      const panel = document.getElementById(`completion-panel`);
+      const summaryEl = document.getElementById(`completion-summary-text`);
+      const tbody = document.getElementById(`completion-table-body`);
+      if (!panel || !summaryEl || !tbody) return;
+
+      if (!questState.completed) {
+        panel.classList.remove(`visible`);
+        return;
+      }
+
+      panel.classList.add(`visible`);
+      const acc = computeAccuracyStats();
+      const pct = acc.attempted > 0 ? Math.round((acc.firstTryCount / acc.attempted) * 100) : 100;
+      summaryEl.textContent = `Пройдено 10 из 10 локаций и 20 из 20 вопросов. Точность с первой попытки: ${pct}% (${acc.firstTryCount} из ${acc.attempted}).`;
+
+      tbody.innerHTML = ``;
+      QUEST_LOCATIONS.forEach(function (loc) {
+        const tr = document.createElement(`tr`);
+        let firstTryLoc = 0;
+        loc.questions.forEach(function (q) {
+          if (ensureQuestionState(q.id).firstTryCorrect === true) firstTryLoc += 1;
+        });
+
+        const tdNum = document.createElement(`td`);
+        tdNum.className = `num`;
+        tdNum.textContent = String(loc.id).padStart(2, `0`);
+
+        const tdTitle = document.createElement(`td`);
+        tdTitle.textContent = loc.title;
+
+        const tdDomain = document.createElement(`td`);
+        tdDomain.textContent = loc.domain;
+
+        const tdAcc = document.createElement(`td`);
+        tdAcc.className = `num`;
+        tdAcc.textContent = `${firstTryLoc} / 2`;
+
+        const tdStat = document.createElement(`td`);
+        tdStat.textContent = `Пройдена`;
+
+        tr.appendChild(tdNum);
+        tr.appendChild(tdTitle);
+        tr.appendChild(tdDomain);
+        tr.appendChild(tdAcc);
+        tr.appendChild(tdStat);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderTelemetry();
+      renderRouteNodes();
+      renderStationAndQuestions();
+      renderCompletion();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    async function submitAnswer(locId, qId, optIdx) {
+      const loc = QUEST_LOCATIONS[locId - 1];
+      if (!loc) return;
+      const q = loc.questions.find(function (item) { return item.id === qId; });
+      if (!q) return;
+
+      const st = ensureQuestionState(qId);
+      if (st.solved) return;
+
+      hideGateBanner();
+
+      if (optIdx === q.correctIndex) {
+        if (st.firstTryCorrect === null) {
+          st.firstTryCorrect = st.wrongTries.length === 0;
+        }
+        st.solved = true;
+
+        if (isLocationSolved(locId) && locId === questState.unlockedUpTo && questState.unlockedUpTo < QUEST_LOCATIONS.length) {
+          questState.unlockedUpTo = locId + 1;
+        }
+      } else {
+        if (st.firstTryCorrect === null) {
+          st.firstTryCorrect = false;
+        }
+        if (st.wrongTries.indexOf(optIdx) === -1) {
+          st.wrongTries.push(optIdx);
+        }
+      }
+
+      renderAll();
+      await persistState();
+    }
+
+    async function selectLocation(targetId) {
+      if (targetId < 1 || targetId > QUEST_LOCATIONS.length) return;
+      if (targetId > questState.unlockedUpTo) {
+        const blocker = questState.unlockedUpTo;
+        showGateBanner(`Локация ${String(targetId).padStart(2, `0`)} пока заблокирована. Сначала ответьте на оба вопроса локации ${String(blocker).padStart(2, `0`)}.`);
+        return;
+      }
+      hideGateBanner();
+      questState.currentLocation = targetId;
+      renderAll();
+      await persistState();
+    }
+
+    async function goPrevLocation() {
+      if (questState.currentLocation <= 1) return;
+      hideGateBanner();
+      questState.currentLocation -= 1;
+      renderAll();
+      await persistState();
+    }
+
+    async function goNextLocation() {
+      const current = questState.currentLocation;
+      if (!isLocationSolved(current)) {
+        showGateBanner(`Нельзя перейти дальше: решите оба вопроса локации ${String(current).padStart(2, `0`)}.`);
+        return;
+      }
+      hideGateBanner();
+
+      if (current < QUEST_LOCATIONS.length) {
+        if (questState.unlockedUpTo < current + 1) {
+          questState.unlockedUpTo = current + 1;
+        }
+        questState.currentLocation = current + 1;
+      } else {
+        questState.completed = true;
+      }
+
+      renderAll();
+      await persistState();
+
+      if (questState.completed && current === QUEST_LOCATIONS.length) {
+        const compPanel = document.getElementById(`completion-panel`);
+        if (compPanel) {
+          compPanel.scrollIntoView({ behavior: `smooth`, block: `start` });
+        }
+      }
+    }
+
+    async function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-armed`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Нажмите ещё раз для сброса`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Сбросить прогресс`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Сбросить прогресс`;
+
+      questState = {
+        currentLocation: 1,
+        unlockedUpTo: 1,
+        completed: false,
+        questions: {}
+      };
+      hideGateBanner();
+      renderAll();
+      await persistState();
+    }
+
+    function exportSummaryReport() {
+      const acc = computeAccuracyStats();
+      const pct = acc.attempted > 0 ? Math.round((acc.firstTryCount / acc.attempted) * 100) : 0;
+      const lines = [
+        `ОТЧЁТ О ПРОХОЖДЕНИИ КВЕСТА: СОВРЕМЕННЫЕ КАТАЛИТИЧЕСКИЕ ПРОЦЕССЫ В ЭНЕРГЕТИКЕ`,
+        `Открыто локаций: ${questState.unlockedUpTo} / ${QUEST_LOCATIONS.length}`,
+        `Решено вопросов: ${countTotalSolved()} / ${QUEST_LOCATIONS.length * 2}`,
+        `Точность с первой попытки: ${pct}% (${acc.firstTryCount} из ${acc.attempted})`,
+        ``,
+        `Детализация по локациям:`
+      ];
+
+      QUEST_LOCATIONS.forEach(function (loc) {
+        const solved = countLocationSolved(loc);
+        let firstTry = 0;
+        loc.questions.forEach(function (q) {
+          if (ensureQuestionState(q.id).firstTryCorrect === true) firstTry += 1;
+        });
+        lines.push(`${String(loc.id).padStart(2, `0`)}. ${loc.title} — решено ${solved}/2, с 1-й попытки ${firstTry}/2`);
+      });
+
+      const report = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: report,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `catalysis_quest_report.txt`
+        });
+      }
+    }
+
+    function restoreFromSaved(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (typeof saved.currentLocation === `number` && saved.currentLocation >= 1 && saved.currentLocation <= QUEST_LOCATIONS.length) {
+        questState.currentLocation = saved.currentLocation;
+      }
+      if (typeof saved.unlockedUpTo === `number` && saved.unlockedUpTo >= 1 && saved.unlockedUpTo <= QUEST_LOCATIONS.length) {
+        questState.unlockedUpTo = saved.unlockedUpTo;
+      }
+      if (typeof saved.completed === `boolean`) {
+        questState.completed = saved.completed;
+      }
+      if (saved.questions && typeof saved.questions === `object`) {
+        questState.questions = saved.questions;
+      }
+      if (questState.currentLocation > questState.unlockedUpTo) {
+        questState.currentLocation = questState.unlockedUpTo;
+      }
+    }
+
+    async function initQuestApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            restoreFromSaved(saved);
+          }
+        }
+      } catch (err) {
+        // Proceed with fresh state if storage is unavailable
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initQuestApp);
+  </script>
+</body>
+</html>
